@@ -1,20 +1,3 @@
-- [Getting Started](#getting-started)
-  * [How to install GovAddressBook](#how-to-install-govaddressbook)
-  * [Using GovAddressBook for the first time](#using-govaddressbook-for-the-first-time)
-- [Finding other users](#finding-other-users)
-  * [How to search for someone](#how-to-search-for-someone)
-  * [Changing the organisation you're searching within](#changing-the-organisation-you-re-searching-within)
-  * [Managing favourites](#managing-favourites)
-    + [Adding a profile to your favourites](#adding-a-profile-to-your-favourites)
-    + [Viewing your favourites list](#viewing-your-favourites-list)
-    + [Removing a profile from your favourites list](#removing-a-profile-from-your-favourites-list)
-- [User profiles](#user-profiles)
-  * [Viewing another profile](#viewing-another-profile)
-  * [Share a profile](#share-a-profile)
-  * [Editing your profile](#editing-your-profile)
-    + [Editing basic details](#editing-basic-details)
-    + [Profile custom fields](#profile-custom-fields)
-
 # Getting Started
 
 ## How to install GovAddressBook
