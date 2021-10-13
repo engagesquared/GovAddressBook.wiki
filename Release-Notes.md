@@ -1,4 +1,4 @@
-#### 1.0 (TBD)
+#### 1.0 (Release date TBD)
 
 ##### Changes introduced
 
