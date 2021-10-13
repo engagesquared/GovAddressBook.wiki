@@ -322,33 +322,17 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 4. Zip the contents of the **manifest** folder and call the new file **govaddressbook-app.zip**
 5. [Deploy the Teams app](https://docs.microsoft.com/en-us/microsoftteams/upload-custom-apps#upload) using the tools provided within the Teams Admin Centre.
 
-## Smoke Test steps
-
-Provide steps to quickly test the system to ensure things like authentication, authorization, data connectivity, and service connectivity are all working as expected.
-
-| Topic | Description |
-| --- | --- |
-| **Step One** | [replace with instructions here] |
-| **Step Two** | [replace with instructions here] |
-
-## Uninstall steps
-
-Provide instructions that describe how to roll back the deployment and revert to the previous state. Also include Uninstall steps Smoke Test instructions to validate the Uninstall steps are successful.
-
-| Topic | Description |
-| --- | --- |
-| **Step One** | [replace with instructions here] |
-| **Step Two** | [replace with instructions here] |
-
-# Known issues
+# Known issues with deployment
 
 **Use of Free SKUs**
 
-The Terraform deployment is configured to deploy resources with a &#39;free&#39; or &#39;basic&#39; SKU where possible. Some of these SKUs, such as free App Services, have limitations.
+The Terraform deployment is currently configured to deploy resources with a &#39;free&#39; or &#39;basic&#39; SKU where possible. Some of these SKUs, such as free App Services, have limitations.
 
 ![](RackMultipart20211013-4-1gqq5tk_html_9e5c79b30ff17b.png)
 
 You may need to modify the **main.tf** deployment configuration to accommodate your specific Azure subscription constraints.
+
+We expect to update the default resource configuration in a future release.
 
 **Soft-delete of Key Vaults**
 
