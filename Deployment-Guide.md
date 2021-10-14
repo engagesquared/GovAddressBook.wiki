@@ -297,7 +297,7 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 
 # Known issues with deployment
 
-**Use of Free SKUs**
+## Use of Free SKUs 
 
 The Terraform deployment is currently configured to deploy resources with a &#39;free&#39; or &#39;basic&#39; SKU where possible. Some of these SKUs, such as free App Services, have limitations.
 
@@ -307,6 +307,6 @@ You may need to modify the **main.tf** deployment configuration to accommodate y
 
 We expect to update the default resource configuration in a future release.
 
-**Soft-delete of Key Vaults**
+## Soft-delete of Key Vaults
 
 By default, Key Vaults are soft-deleted when they are deleted from your Azure Subscription. If you hit an error in deployment with a code _VaultAlreadyExists_, you may still have a previously soft-deleted [Key Vault that must be purged](https://docs.microsoft.com/en-us/azure/key-vault/general/key-vault-recovery?tabs=azure-portal#list-recover-or-purge-a-soft-deleted-key-vault) before continuing with the deployment
