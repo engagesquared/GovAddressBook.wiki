@@ -93,7 +93,7 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
 3. Select the Current Version of the Certificate, then Download the .CER file of certificate. 
    
-   ![Picture 5](RackMultipart20211013-4-1gqq5tk_html_2c2b524dedb09bdf.gif)
+   ![](images/image004.png)
 
    Your browser may give a warning when trying to download this file. In some browsers, like Edge, you must right-click the download in your browser and click **Keep**.
 
@@ -107,25 +107,25 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 4. Navigate to the **Authentication** page in your new App Registration and select **Add a platform**.
 5. Select **Web** under _Web Applications_
 
-  ![](RackMultipart20211013-4-1gqq5tk_html_c0c19ef57a0b69c2.png)
+   ![](images/image005.png)
 
 6. Add in the redirect URI as the URL of the **Teams** app service from the resource group you created earlier. For example: `https://contosouav-uat-govaddressbook-teams.azurewebsites.net`.
 
    You can retrieve this from the **Overview** page of the app service
 
-   ![](RackMultipart20211013-4-1gqq5tk_html_63a4d524d4bbd10d.png)
+   ![](images/image006.png)
 
 7. Leave the Front-Channel Logout URL as blank.
 
    Enable the **Access tokens** and **ID tokens** checkboxes then press **configure.**
 
-   ![Picture 8](RackMultipart20211013-4-1gqq5tk_html_5a90cdbf2c8e7022.gif)
+   ![](images/image007.png)
 
 8. Navigate to the **expose an API** page
 
    Click the **Set** link to set your Application ID URI
 
-   ![](RackMultipart20211013-4-1gqq5tk_html_98311efb8174d66.png)
+   ![](images/image008.png)
 
    A dialog will appear with an App ID URL already set. It will look something like
 
@@ -137,7 +137,7 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
    E.g. `api://_contosouav-uat-govaddressbook-teams.azurewebsites.net/{GUID}` 
 
-   ![Picture 9](RackMultipart20211013-4-1gqq5tk_html_c9bd2d94bde5481f.gif)
+   ![](images/image009.png)
 
 10. Save the App ID URI to close the dialog
 11. Click the **Add a scope** button
@@ -158,7 +158,7 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
     `5e3ce6c0-2b1f-4285-8d4b-75ee78787346`
 
-    ![Picture 11](RackMultipart20211013-4-1gqq5tk_html_f406d41184eee2a8.gif)
+   ![](images/image0010.png)
 
 18. Navigate to the **API permissions** page
 19. Click the **Add a permission** button and then select **Microsoft Graph** as the type of API
@@ -173,12 +173,12 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 22. Select the **Add permissions** button to save your changes.
 23. Select the **Grant admin consent** button. The _Configured permissions_ table should look like this:
    
-    ![Picture 6](RackMultipart20211013-4-1gqq5tk_html_8a0d96a09aa71193.gif)
+   ![](images/image011.png)
    
 24. Navigate to the **Certificates &amp; secrets** page
 25. Select the **Upload certificate** button. Upload .CER certificate file you downloaded from key-vault within the resource group you created
 
-    ![Picture 12](RackMultipart20211013-4-1gqq5tk_html_87210e58414b02a6.gif)
+   ![](images/image012.png)
 
 ### Create Database Schema
 
@@ -189,17 +189,17 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
    If you are asked for a certificate, click **OK** to give it the default certificate.
 
-  ![](RackMultipart20211013-4-1gqq5tk_html_68329634e42438f3.png)
+   ![](images/image012.png)
 
 5. You will receive a login error because your IP is restricted. Click the **Whitelist** link below the login form to whitelist your IP, then click **OK** to complete the login process.
 
-  ![](RackMultipart20211013-4-1gqq5tk_html_32311950117e4c14.png)
+   ![](images/image012.png)
 
 6. Paste the contents of the script file you copied previously into the Query editor text field, then select the **Run** button.
 
    If successful, an alert will appear at the bottom of the page, and if you expand the _Tables_ icon, you will see several database tables have been generated.
 
-   ![](RackMultipart20211013-4-1gqq5tk_html_a085c3998e453cf4.png)
+   ![](images/image013.png)
 
 ## App Deployment and Configuration
 
@@ -213,11 +213,11 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
    - Replace `{{db-password}}` with the password value set in the **main.tf** file
    - Replace `{{azure-search-key}}` with the Primary Key found in the Azure Search service in your Resource Group, on the **Keys** page
 
-     ![](RackMultipart20211013-4-1gqq5tk_html_7e0bf9d00bfa2a02.png)
+     ![](images/image014.png)
 
    - Replace `{{reg-app-cert-thumbprint}}` with the Certificate Thumbprint from the Certificate uploaded to your App Registration. You can obtain this value by opening the _govaddressbook-app_ App Registration, then navigating to the **Keys** page.
 
-     ![](RackMultipart20211013-4-1gqq5tk_html_32c5db46a84565ef.png)
+     ![](images/image015.png)
  
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 
@@ -225,7 +225,7 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 
    - Replace `{{reg-app-tenant-id}}` with the Tenant ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 
-   ![](RackMultipart20211013-4-1gqq5tk_html_c90e33101cbfc5fb.png)
+     ![](images/image016.png)
 
    - Replace `{{self-external-api-key}}` with a [unique GUID](https://guidgenerator.com/). You will need this value when configuring the External API in subsequent steps.
 2. Save your changes to the file
@@ -248,21 +248,9 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
    - Replace `{{environment}}` with the value set in the **main.tf** file. For example: `uat`
    - Replace `{{db-password}}` with the password value set in the **main.tf** file
    - Replace `{{azure-search-key}}` with the Primary Key found in the Azure Search service in your Resource Group, on the **Keys** page
-
-   ![](RackMultipart20211013-4-1gqq5tk_html_7e0bf9d00bfa2a02.png)
-
    - Replace `{{reg-app-cert-thumbprint}}` with the Certificate Thumbprint from the Certificate uploaded to your App Registration. You can obtain this value by opening the _govaddressbook-app_ App Registration, then navigating to the **Keys** page.
-
-   ![](RackMultipart20211013-4-1gqq5tk_html_32c5db46a84565ef.png)
-
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
-
-   ![](RackMultipart20211013-4-1gqq5tk_html_797c9c89abff53a7.png)
-
    - Replace `{{reg-app-tenant-id}}` with the Tenant ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
-
-   ![](RackMultipart20211013-4-1gqq5tk_html_c90e33101cbfc5fb.png)
-
    - Replace `{{self-external-api-key}}` with the unique GUID you generated in the previous steps.
 2. Save your changes to the file
 3. Zip the contents of the **web-app-external** folder and name it **web-app-external.zip**
@@ -275,28 +263,16 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 
    `az webapp config appsettings set --resource-group {{company-name}}-{{environment}}-govaddressbook-rg --name {{company-name}}-{{environment}}-govaddressbook-external--settings @externalapp-settings.json`
 
-### Function App Deployment**
+### Function App Deployment
 
 1. In a text editor open the _funcapp-settings.json_ file within the **func-app-refresh** folder in the code repo.Update the following values:
    - Replace `{{company-name}}` with the value set in the **main.tf** file. For example: `contosouav`
    - Replace `{{environment}}` with the value set in the **main.tf** file. For example: `uat`
    - Replace `{{db-password}}` with the password value set in the **main.tf** file
    - Replace `{{azure-search-key}}` with the Primary Key found in the Azure Search service in your Resource Group, on the **Keys** page
-
-   ![](RackMultipart20211013-4-1gqq5tk_html_7e0bf9d00bfa2a02.png)
-
    - Replace `{{reg-app-cert-thumbprint}}` with the Certificate Thumbprint from the Certificate uploaded to your App Registration. You can obtain this value by opening the _govaddressbook-app_ App Registration, then navigating to the **Keys** page.
-
-   ![](RackMultipart20211013-4-1gqq5tk_html_32c5db46a84565ef.png)
-
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
-
- ![](RackMultipart20211013-4-1gqq5tk_html_797c9c89abff53a7.png)
-
    - Replace `{{reg-app-tenant-id}}` with the Tenant ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
-
-   ![](RackMultipart20211013-4-1gqq5tk_html_c90e33101cbfc5fb.png)
-
 2. Save your changes to the file
 3. Zip the contents of the **func-app-refresh** folder and name it **func-app-refresh.zip**
 4. Navigate to the **func-app-refresh** folder in your terminal
@@ -315,9 +291,6 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
    - Replace `{{company-name}}` with the value set in the **main.tf** file. For example: `contosouav`
    - Replace `{{environment}}` with the value set in the **main.tf** file. For example: `uat`
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
-
-   ![](RackMultipart20211013-4-1gqq5tk_html_797c9c89abff53a7.png)
-
 3. Save your changes to the file
 4. Zip the contents of the **manifest** folder and call the new file **govaddressbook-app.zip**
 5. [Deploy the Teams app](https://docs.microsoft.com/en-us/microsoftteams/upload-custom-apps#upload) using the tools provided within the Teams Admin Centre.
@@ -328,7 +301,7 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 
 The Terraform deployment is currently configured to deploy resources with a &#39;free&#39; or &#39;basic&#39; SKU where possible. Some of these SKUs, such as free App Services, have limitations.
 
-![](RackMultipart20211013-4-1gqq5tk_html_9e5c79b30ff17b.png)
+![](images/image020.png)
 
 You may need to modify the **main.tf** deployment configuration to accommodate your specific Azure subscription constraints.
 
