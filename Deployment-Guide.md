@@ -89,7 +89,7 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 1. Open the Azure portal and navigate to **key vault** within the resource group you created
 2. Go to Certificates and selected the Certificate that has been created.
 
-   ![Picture 3](RackMultipart20211013-4-1gqq5tk_html_dd367368058ab0c2.gif)
+   ![](images/image003.png)
 
 3. Select the Current Version of the Certificate, then Download the .CER file of certificate. 
    
