@@ -52,7 +52,7 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 2. Open Active Directory
 3. Note down the Tenant ID.
 
- ![](RackMultipart20211013-4-1gqq5tk_html_3c5b0cb9bd329f69.png)
+   ![](images/image002.png)
 
 ### Deploy your resources with Terraform
 
