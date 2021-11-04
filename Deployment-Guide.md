@@ -13,11 +13,13 @@ To begin, you will need:
    * SQL Service
    * Storage Account
 2. The GovAddressBook repository downloaded: [https://github.com/engagesquared/GovAddressBook](https://github.com/engagesquared/GovAddressBook)
-3. Global Administrator access to a M365 tenant with Teams enabled
-4. A shell terminal, such as PowerShell
-5. Azure CLI - [https://docs.microsoft.com/en-us/cli/azure/install-azure-cli-windows?tabs=azure-powershell](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli-windows?tabs=azure-powershell)
-6. Terraform CLI - [https://www.terraform.io/downloads.html](https://www.terraform.io/downloads.html)
-_Note: Terraform must be added to your_ [_PATH environment variable_](https://superuser.com/questions/284342/what-are-path-and-other-environment-variables-and-how-can-i-set-or-use-them)
+3. Global Administrator access to a M365 tenant with Teams enabled - this will be the account used to deploy the teams app
+4. A shell terminal - Powershell or Azure Cloud Shell are recommended. Your terminal will need to have the following installed and configured:
+   - npm - [https://docs.npmjs.com/downloading-and-installing-node-js-and-npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
+   - gulp - [https://gulpjs.com/docs/en/getting-started/quick-start/](https://gulpjs.com/docs/en/getting-started/quick-start/)
+   - Azure CLI - [https://docs.microsoft.com/en-us/cli/azure/install-azure-cli-windows?tabs=azure-powershell](https://docs.microsoft.com/en-us/cli/azure/install-azure-cli-windows?tabs=azure-powershell)
+   - Terraform CLI - [https://www.terraform.io/downloads.html](https://www.terraform.io/downloads.html)
+   _Note: Terraform must be added to your_ [_PATH environment variable_](https://superuser.com/questions/284342/what-are-path-and-other-environment-variables-and-how-can-i-set-or-use-them)
 
 # Installation summary
 
@@ -28,31 +30,35 @@ _Note: Terraform must be added to your_ [_PATH environment variable_](https://su
 
 # Deployment steps
 
-## Create Azure Group
+## Create Azure Resource Group
 
 1. Open the Azure Portal and create a new Resource Group
 2. Name the Resource Group `{{company-name}}-{{environment}}-govaddressbook-rg`. For example: `contosouav-production-govaddressbook-rg`
 _Note: Azure resources and their URL endpoints must be globally unique. You may run into issues with deployment if there is a naming conflict with another instance._
 3. Set the region, then submit to create your new Resource Group
 
-## Deploy your resources to Azure
+### Obtain your Azure Active Directory (AAD) Tenant ID
+
+1. Login to the [Azure Portal](https://portal.azure.com/)
+2. Open Active Directory
+3. Note down the Tenant ID - it will be used in several steps throughout this guide.
+
+   ![](images/image002.png)
+
+
+## Deploy your resources with Terraform
 
 ### Edit your deployment file
 
 1. With the repository downloaded, open the / **azure-resources** folder in file explorer
 2. Open the **main.tf**  file in a text editor, such as VSCode.
-3. Use the find tool to search for` {{company-name}}` and replace it with your organisation&#39;s name in lowercase, with spaces removed. For example: `contosouav`
+3. Use the find tool to search for` {{company-name}}` and replace it with your organisation's name in lowercase, with spaces removed. For example: `contosouav`
 4. Use the find tool to search for `{{environment}}` and replace it with your target environment. For example: `uat`
-5. Use the find tool to search for `{{db-password}}` and replace it with a [secure password](https://www.lastpass.com/features/password-generator).
-6. Save and close the file
+5. Use the find tool to search for `directory` and replace it with `govaddressbook`
+6. Use the find tool to search for `{{db-password}}` and replace it with a [secure password](https://www.lastpass.com/features/password-generator).
+7. Use the find tool to search for `{{db-user}}` and replace it with "sqlAdmin"
+8. Save and close the file
 
-### Obtain your Azure Active Directory (AAD) Tenant ID
-
-1. Login to the [Azure Portal](https://portal.azure.com/)
-2. Open Active Directory
-3. Note down the Tenant ID.
-
-   ![](images/image002.png)
 
 ### Deploy your resources with Terraform
 
@@ -102,7 +108,7 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 1. Open the Azure Portal
 
    _Note: If you are deploying GovAddressBook to an M365 tenant that is distinct from Azure tenant, you must log into that Azure account._
-2. Navigate to Active Directory \&gt; [App Registrations](https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade)
+2. Navigate to Active Directory > [App Registrations](https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade)
 3. Create a new App Registration with name _govaddressbook-app_. Leave the other fields as default
 4. Navigate to the **Authentication** page in your new App Registration and select **Add a platform**.
 5. Select **Web** under _Web Applications_
@@ -184,22 +190,22 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
 1. Open the **db-scripts**  folder from the code repo in file explorer
 2. Open _dbTables.sql_ in a text editor and copy the contents of the script file.
-3. Open the **SQL**** Database **from the Resource Group and navigate to the** Query editor** page
+3. Open the **SQL** Database from the Resource Group and navigate to the **Query editor** page
 4. Login to the database with _sqlAdmin_ as the username, and the password you set in the **main.tf** file
 
    If you are asked for a certificate, click **OK** to give it the default certificate.
 
-   ![](images/image012.png)
+   ![](images/image013.png)
 
 5. You will receive a login error because your IP is restricted. Click the **Whitelist** link below the login form to whitelist your IP, then click **OK** to complete the login process.
 
-   ![](images/image012.png)
+   ![](images/image014.png)
 
 6. Paste the contents of the script file you copied previously into the Query editor text field, then select the **Run** button.
 
    If successful, an alert will appear at the bottom of the page, and if you expand the _Tables_ icon, you will see several database tables have been generated.
 
-   ![](images/image013.png)
+   ![](images/image015.png)
 
 ## App Deployment and Configuration
 
@@ -207,39 +213,36 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 
 ### Teams App Deployment
 
-1. In a text editor open the _teamsapp-settings.json_ file within the **web-app-teams** folder in the code repo.Update the following values:
-   - Replace `{{company-name}}` with the value set in the **main.tf** file. For example: `contosouav`
-   - Replace `{{environment}}` with the value set in the **main.tf** file. For example: `uat`
-   - Replace `{{db-password}}` with the password value set in the **main.tf** file
-   - Replace `{{azure-search-key}}` with the Primary Key found in the Azure Search service in your Resource Group, on the **Keys** page
+1. In a text editor make a duplicate of the the _example.env_ file within the **web-app-teams** folder in the code repo, and rename it to _.env_. Update the following values:
+   - Replace `{{company-name}}` with the value set in the main.tf file. _For example: contosouav_
 
-     ![](images/image014.png)
+   - Replace `{{environment}}` with the value set in the main.tf file. _For example: uat_
 
-   - Replace `{{reg-app-cert-thumbprint}}` with the Certificate Thumbprint from the Certificate uploaded to your App Registration. You can obtain this value by opening the _govaddressbook-app_ App Registration, then navigating to the **Keys** page.
+   - Replace `{{db-password}}` with the password value set in the main.tf file
 
-     ![](images/image015.png)
+   - Replace `{{azure-search-key}}` with the Primary Key found in the Azure Search service in your Resource Group, on the Keys page
+
+     ![](images/image017.png)
  
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 
-   ![](RackMultipart20211013-4-1gqq5tk_html_797c9c89abff53a7.png)
+   ![](images/image018.png)
 
    - Replace `{{reg-app-tenant-id}}` with the Tenant ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 
-     ![](images/image016.png)
+     ![](images/image019.png)
 
-   - Replace `{{self-external-api-key}}` with a [unique GUID](https://guidgenerator.com/). You will need this value when configuring the External API in subsequent steps.
 2. Save your changes to the file
-3. Zip the contents of the **web-app-teams** folder and name it **web-app-teams.zip**
-4. Navigate to the **web-app-teams** folder in your terminal
-5. Run the following command to deploy the Teams web app to the Teams App Service.
+3. Run the following commands:
+   - `gulp build` to build the app
+   - `gulp manifest` to create the app package
+   - `npm prune --production` to tidy unused files
+4. Navigate to the **web-app-teams** > **package** folder in your terminal
+5. Archive `dist`, `node_modules`, `package.json` as a zip file, named **web-app-teams.zip**
+6. Run `az login --tenant <your tenant id>` in your shell terminal to login to your tenant
+7. Using the zip folder you created in step 5, run the following command in your shell terminal to deploy the web app:
+`az webapp deployment source config-zip -g {{company-name}}-{{environment}}-directory-rg -n {{company-name}}-{{environment}}-directory-teams --src <replace by full local path of .zip package>`
 
-   `az webapp deploy --resource-group {{company-name}}-{{environment}}-govaddressbook-rg --name {{company-name}}-{{environment}}-govaddressbook-teams --src-path web-app-teams.zip --type zip --clean true`
-
-   _Note: Ensure you replace the contents of `{{company-name}}` and `{{environment}}` as per previous steps. For example: `--resourcegroup contosouav-uat-govaddressbook-rg`_
-
-6. Run the following command to configure the newly deployed Teams web app
-
-   `az webapp config appsettings set --resource-group {{company-name}}-{{environment}}-govaddressbook-rg --name {{company-name}}-{{environment}}-govaddressbook-teams --settings @teamsapp-settings.json`
 
 ### External API App Deployment
 
@@ -253,19 +256,20 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
    - Replace `{{reg-app-tenant-id}}` with the Tenant ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
    - Replace `{{self-external-api-key}}` with the unique GUID you generated in the previous steps.
 2. Save your changes to the file
-3. Zip the contents of the **web-app-external** folder and name it **web-app-external.zip**
-4. Navigate to the **web-app-external** folder in your terminal
-5. Run the following command to deploy the External API web app to the External App Service.
+3. Run the following commands:
+   - `npm run build` to build the app
+   - `npm prune --production` to tidy unused files
+4. Navigate to the **web-app-external** > **package** folder in your terminal
+5. Archive `dist`, `node_modules`, `package.json` as a zip file, named **web-app-external.zip**
+6. Run `az login --tenant <your tenant id>` in your shell terminal to login to your tenant
+7. Using the zip folder you created in step 5, run the following command in your shell terminal to deploy the web app:
+`az webapp deployment source config-zip -g {{company-name}}-{{environment}}-directory-rg -n {{company-name}}-{{environment}}-directory-external --src <replace by full local path of .zip package>`
 
-   `az webapp deploy --resource-group {{company-name}}-{{environment}}-govaddressbook-rg --name {{company-name}}-{{environment}}-govaddressbook-external --src-path web-app-external.zip --type zip --clean true`
-
-6. Run the following command to configure the newly deployed External API web app
-
-   `az webapp config appsettings set --resource-group {{company-name}}-{{environment}}-govaddressbook-rg --name {{company-name}}-{{environment}}-govaddressbook-external--settings @externalapp-settings.json`
+   
 
 ### Function App Deployment
 
-1. In a text editor open the _funcapp-settings.json_ file within the **func-app-refresh** folder in the code repo.Update the following values:
+1. In a text editor duplicate the _example.settings.json_ file within the **func-app-refresh** folder in the code repo, and rename the copy to _local.settings.json_. Update the following values:
    - Replace `{{company-name}}` with the value set in the **main.tf** file. For example: `contosouav`
    - Replace `{{environment}}` with the value set in the **main.tf** file. For example: `uat`
    - Replace `{{db-password}}` with the password value set in the **main.tf** file
@@ -274,22 +278,20 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
    - Replace `{{reg-app-tenant-id}}` with the Tenant ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 2. Save your changes to the file
-3. Zip the contents of the **func-app-refresh** folder and name it **func-app-refresh.zip**
-4. Navigate to the **func-app-refresh** folder in your terminal
-5. Run the following command to deploy the Function App.
+3. Run the command `npm i -g azure-functions-core-tools@3 --unsafe-perm true` to install tools for compiling
+4. Run the following commands:
+ - `npm run build` to build the app
+ - `npm prune --production` to remove unnecessary files
+5. Archive the following files into a zip folder called **func-app-refresh.zip**: `dist`, `node_modules`, `funcCompleteUserProfileNotification`, `funcDeleteUser`, `funcUpdateUserOOF`, `funcUserInfoFullMigration`, `funcUserInfoSync`, `proxies.json`, `host.json`, `package.json`
+6. Run `az login --tenant <your tenant id>` in your shell terminal to login to your tenant
+7. Using the zip folder you created in step 5, run the following command in your shell terminal to deploy the web app:
+`az functionapp deployment source config-zip -g {{company-name}}-{{environment}}-directory-rg -n {{company-name}}-{{environment}}-directory-refresh --src <replace by full local path of .zip package>`
 
-   `az functionapp deployment source config-zip --resource-group {{company-name}}-{{environment}}-govaddressbook-rg --name {{company-name}}-{{environment}}-govaddressbook-refresh --src func-app-refresh.zip`
-
-6. Run the following command to configure the newly deployed External API web app
-
-   `az functionapp config appsettings set --name {{company-name}}-{{environment}}-govaddressbook-refresh --resource-group {{company-name}}-{{environment}}-govaddressbook-rg --settings @funcapp-settings.json`
 
 ### Teams Manifest
 
-1. In a text editor, open the _manifest.json_ file, found in the code repo \&gt; web-app-teams \&gt; src \&gt; manifest
+1. In a text editor, open the _manifest.json_ file, found in the code repo > web-app-teams > src > manifest
 2. Update the following values:
-   - Replace `{{company-name}}` with the value set in the **main.tf** file. For example: `contosouav`
-   - Replace `{{environment}}` with the value set in the **main.tf** file. For example: `uat`
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 3. Save your changes to the file
 4. Zip the contents of the **manifest** folder and call the new file **govaddressbook-app.zip**
