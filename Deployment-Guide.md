@@ -36,7 +36,7 @@ To begin, you will need:
 ### Create Azure Resource Group
 
 1. Open the Azure Portal and create a new Resource Group
-2. Name the Resource Group `{{company-name}}-{{environment}}-govaddressbook-rg`. For example: `contosouav-production-govaddressbook-rg`
+2. Name the Resource Group `{{company-name}}-{{environment}}-directory-rg`. For example: `contosouav-production-directory-rg`
 _Note: Azure resources and their URL endpoints must be globally unique. You may run into issues with deployment if there is a naming conflict with another instance._
 3. Set the region, then submit to create your new Resource Group
 
@@ -120,7 +120,7 @@ Keep this tab open as you will need several values from your App Registration wh
 
    ![](images/image005.png)
 
-6. Add in the redirect URI as the URL of the **Teams** app service from the resource group you created earlier. For example: `https://contosouav-uat-govaddressbook-teams.azurewebsites.net`.
+6. Add in the redirect URI as the URL of the **Teams** app service from the resource group you created earlier. For example: `https://contosouav-uat-directory-teams.azurewebsites.net`.
 
    You can retrieve this from the **Overview** page of the app service
 
@@ -146,7 +146,7 @@ Keep this tab open as you will need several values from your App Registration wh
 
 9. Insert the URL of the teams app service (without `https://`) after `api://`. Do not remove the existing GUID value
 
-   E.g. `api://_contosouav-uat-govaddressbook-teams.azurewebsites.net/{GUID}` 
+   E.g. `api://_contosouav-uat-directory-teams.azurewebsites.net/{GUID}` 
 
    ![](images/image009.png)
 
