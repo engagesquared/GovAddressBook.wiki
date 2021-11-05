@@ -12,6 +12,7 @@ To begin, you will need:
    * SQL Database
    * SQL Service
    * Storage Account
+2. Permissions to create and configure AAD App Registrations
 2. The GovAddressBook repository downloaded: [https://github.com/engagesquared/GovAddressBook](https://github.com/engagesquared/GovAddressBook)
 3. Global Administrator access to a M365 tenant with Teams enabled - this will be the account used to deploy the teams app
 4. A shell terminal - Powershell or Azure Cloud Shell are recommended. Your terminal will need to have the following installed and configured:
@@ -30,7 +31,9 @@ To begin, you will need:
 
 # Deployment steps
 
-## Create Azure Resource Group
+## Stage 1 - Prepare
+
+### Create Azure Resource Group
 
 1. Open the Azure Portal and create a new Resource Group
 2. Name the Resource Group `{{company-name}}-{{environment}}-govaddressbook-rg`. For example: `contosouav-production-govaddressbook-rg`
@@ -45,8 +48,15 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
    ![](images/image002.png)
 
+### Create the App Registration in the destination M365 tenant (Teams environment)
 
-## Deploy your resources with Terraform
+1. Open the Azure Portal
+
+   _Note: If you are deploying GovAddressBook to an M365 tenant that is distinct from Azure tenant, you must log into that Azure account._
+2. Navigate to Active Directory > [App Registrations](https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade)
+3. Create a new App Registration with name _govaddressbook-app_. Leave the other fields as default
+
+Keep this tab open as you will need several values from your App Registration when configuring your deployment
 
 ### Edit your deployment file
 
@@ -54,11 +64,11 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 2. Open the **main.tf**  file in a text editor, such as VSCode.
 3. Use the find tool to search for` {{company-name}}` and replace it with your organisation's name in lowercase, with spaces removed. For example: `contosouav`
 4. Use the find tool to search for `{{environment}}` and replace it with your target environment. For example: `uat`
-5. Use the find tool to search for `directory` and replace it with `govaddressbook`
 6. Use the find tool to search for `{{db-password}}` and replace it with a [secure password](https://www.lastpass.com/features/password-generator).
 7. Use the find tool to search for `{{db-user}}` and replace it with "sqlAdmin"
+8. Use the find tool to search for `{{reg-app-tenant-id}}` and replace it with the Tenant ID found in your App Registration
+8. Use the find tool to search for `{{reg-app-id}}` and replace it with your App Registration's ID
 8. Save and close the file
-
 
 ### Deploy your resources with Terraform
 
@@ -88,7 +98,7 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
    It should take approximately 10-15 minutes to finish creating your resources.
 
-## Post Creation Manual Steps
+## Stage 2 - Configure
 
 ### Download your Key Vault Certificate
 
@@ -103,13 +113,8 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
    Your browser may give a warning when trying to download this file. In some browsers, like Edge, you must right-click the download in your browser and click **Keep**.
 
-### Create and configure the App Registration in the destination M365 tenant (Teams environment)
+### Configure the App Registration in the destination M365 tenant (Teams environment)
 
-1. Open the Azure Portal
-
-   _Note: If you are deploying GovAddressBook to an M365 tenant that is distinct from Azure tenant, you must log into that Azure account._
-2. Navigate to Active Directory > [App Registrations](https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade)
-3. Create a new App Registration with name _govaddressbook-app_. Leave the other fields as default
 4. Navigate to the **Authentication** page in your new App Registration and select **Add a platform**.
 5. Select **Web** under _Web Applications_
 
@@ -186,6 +191,12 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
    ![](images/image012.png)
 
+### Add Certificate Thumbprint to Azure Resources Configuration
+
+NOTE: The content in this section is unfinished
+
+The webapp, functionapp, and external app in your Azure Resource Group all have a Configuration parameter for the Thumbprint of the Certificate you just uploaded to the App Registration. You need to add your Thumbprint into these configurations.
+
 ### Create Database Schema
 
 1. Open the **db-scripts**  folder from the code repo in file explorer
@@ -207,13 +218,13 @@ _Note: Azure resources and their URL endpoints must be globally unique. You may 
 
    ![](images/image015.png)
 
-## App Deployment and Configuration
+#### Configuration and Compile app code
 
 If you aren&#39;t still logged into Azure with your terminal from the previous steps, make sure to run _az login_ again to target your Azure subscription
 
-### Teams App Deployment
+#### Teams App Configuration and Compile
 
-1. In a text editor make a duplicate of the the _example.env_ file within the **web-app-teams** folder in the code repo, and rename it to _.env_. Update the following values:
+1. In a text editor make a duplicate of the _example.env_ file within the **web-app-teams** folder in the code repo, and rename it to _.env_. Update the following values:
    - Replace `{{company-name}}` with the value set in the main.tf file. _For example: contosouav_
 
    - Replace `{{environment}}` with the value set in the main.tf file. _For example: uat_
@@ -239,12 +250,8 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
    - `npm prune --production` to tidy unused files
 4. Navigate to the **web-app-teams** > **package** folder in your terminal
 5. Archive `dist`, `node_modules`, `package.json` as a zip file, named **web-app-teams.zip**
-6. Run `az login --tenant <your tenant id>` in your shell terminal to login to your tenant
-7. Using the zip folder you created in step 5, run the following command in your shell terminal to deploy the web app:
-`az webapp deployment source config-zip -g {{company-name}}-{{environment}}-directory-rg -n {{company-name}}-{{environment}}-directory-teams --src <replace by full local path of .zip package>`
 
-
-### External API App Deployment
+### External API App Configuration and Compile
 
 1. In a text editor open the _externalapp-settings.json_ file within the **web-app-external** folder in the code repo.Update the following values:
    - Replace `{{company-name}}` with the value set in the **main.tf** file. For example: `contosouav`
@@ -261,13 +268,8 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
    - `npm prune --production` to tidy unused files
 4. Navigate to the **web-app-external** > **package** folder in your terminal
 5. Archive `dist`, `node_modules`, `package.json` as a zip file, named **web-app-external.zip**
-6. Run `az login --tenant <your tenant id>` in your shell terminal to login to your tenant
-7. Using the zip folder you created in step 5, run the following command in your shell terminal to deploy the web app:
-`az webapp deployment source config-zip -g {{company-name}}-{{environment}}-directory-rg -n {{company-name}}-{{environment}}-directory-external --src <replace by full local path of .zip package>`
 
-   
-
-### Function App Deployment
+### Function App Configuration and Compile
 
 1. In a text editor duplicate the _example.settings.json_ file within the **func-app-refresh** folder in the code repo, and rename the copy to _local.settings.json_. Update the following values:
    - Replace `{{company-name}}` with the value set in the **main.tf** file. For example: `contosouav`
@@ -283,19 +285,38 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
  - `npm run build` to build the app
  - `npm prune --production` to remove unnecessary files
 5. Archive the following files into a zip folder called **func-app-refresh.zip**: `dist`, `node_modules`, `funcCompleteUserProfileNotification`, `funcDeleteUser`, `funcUpdateUserOOF`, `funcUserInfoFullMigration`, `funcUserInfoSync`, `proxies.json`, `host.json`, `package.json`
-6. Run `az login --tenant <your tenant id>` in your shell terminal to login to your tenant
-7. Using the zip folder you created in step 5, run the following command in your shell terminal to deploy the web app:
-`az functionapp deployment source config-zip -g {{company-name}}-{{environment}}-directory-rg -n {{company-name}}-{{environment}}-directory-refresh --src <replace by full local path of .zip package>`
 
-
-### Teams Manifest
+### Configure and compile Teams app manifest
 
 1. In a text editor, open the _manifest.json_ file, found in the code repo > web-app-teams > src > manifest
 2. Update the following values:
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 3. Save your changes to the file
 4. Zip the contents of the **manifest** folder and call the new file **govaddressbook-app.zip**
-5. [Deploy the Teams app](https://docs.microsoft.com/en-us/microsoftteams/upload-custom-apps#upload) using the tools provided within the Teams Admin Centre.
+
+## Stage 3 - Deploy
+
+### Teams Webapp Deployment
+1. `cd` to the `web-app-teams` folder
+6. Run `az login --tenant <your tenant id>` in your shell terminal to login to your tenant
+7. Using the zip folder you created previously, run the following command in your shell terminal to deploy the web app:
+`az webapp deployment source config-zip -g {{company-name}}-{{environment}}-directory-rg -n {{company-name}}-{{environment}}-directory-teams --src <replace by full local path of .zip package>`
+
+### External Webapp Deployment
+1. `cd` to the `web-app-external` folder
+6. Run `az login --tenant <your tenant id>` in your shell terminal to login to your tenant
+7. Using the zip folder you created previously, run the following command in your shell terminal to deploy the external web app:
+`az webapp deployment source config-zip -g {{company-name}}-{{environment}}-directory-rg -n {{company-name}}-{{environment}}-directory-external --src <replace by full local path of .zip package>`
+
+### Function App Deployment
+1. `cd` to the `function-app-refresh` folder
+6. Run `az login --tenant <your tenant id>` in your shell terminal to login to your tenant
+7. Using the zip folder you created previously, run the following command in your shell terminal to deploy the function app:
+`az functionapp deployment source config-zip -g {{company-name}}-{{environment}}-directory-rg -n {{company-name}}-{{environment}}-directory-refresh --src <replace by full local path of .zip package>`
+
+### Teams Manifest Deployment
+
+1. [Deploy the Teams app](https://docs.microsoft.com/en-us/microsoftteams/upload-custom-apps#upload) using the tools provided within the Teams Admin Centre.
 
 # Known issues with deployment
 
