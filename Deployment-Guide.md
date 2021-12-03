@@ -68,6 +68,7 @@ Keep this tab open as you will need several values from your App Registration wh
 7. Use the find tool to search for `{{db-user}}` and replace it with "sqlAdmin"
 8. Use the find tool to search for `{{reg-app-tenant-id}}` and replace it with the Tenant ID found in your App Registration
 8. Use the find tool to search for `{{reg-app-id}}` and replace it with your App Registration's ID
+8. Use the find tool to search for `{{self-external-api-key}}` and replace it with a [Unique GUID](https://guidgenerator.com/)
 8. Save and close the file
 
 ### Deploy your resources with Terraform
@@ -146,7 +147,7 @@ Keep this tab open as you will need several values from your App Registration wh
 
 9. Insert the URL of the teams app service (without `https://`) after `api://`. Do not remove the existing GUID value
 
-   E.g. `api://_contosouav-uat-directory-teams.azurewebsites.net/{GUID}` 
+   E.g. `api://contosouav-uat-directory-teams.azurewebsites.net/{GUID}` 
 
    ![](images/image009.png)
 
@@ -156,7 +157,7 @@ Keep this tab open as you will need several values from your App Registration wh
      * Scope name = _access\_as\_user_
      * Who can consent? _= Admins and users_
      * Admin consent display name = _Access as user_
-     * Admin consent description = _Allows the app to read user-profiles and send Teams Activity Feed notifications
+     * Admin consent description = _Allows the app to read user-profiles and send Teams Activity Feed notifications_
      * State = _enabled_
 13. Click the **Add scope** button to save your changes
 14. Click the **Add a client application** button
@@ -191,12 +192,6 @@ Keep this tab open as you will need several values from your App Registration wh
 
    ![](images/image012.png)
 
-### Add Certificate Thumbprint to Azure Resources Configuration
-
-NOTE: The content in this section is unfinished
-
-The webapp, functionapp, and external app in your Azure Resource Group all have a Configuration parameter for the Thumbprint of the Certificate you just uploaded to the App Registration. You need to add your Thumbprint into these configurations.
-
 ### Create Database Schema
 
 1. Open the **db-scripts**  folder from the code repo in file explorer
@@ -218,13 +213,13 @@ The webapp, functionapp, and external app in your Azure Resource Group all have 
 
    ![](images/image015.png)
 
-#### Configuration and Compile app code
+### Configuration and Compile app code
 
 If you aren&#39;t still logged into Azure with your terminal from the previous steps, make sure to run _az login_ again to target your Azure subscription
 
 #### Teams App Configuration and Compile
 
-1. In a text editor make a duplicate of the _example.env_ file within the **web-app-teams** folder in the code repo, and rename it to _.env_. Update the following values:
+1. Make a duplicate of the _example.env_ file within the **web-app-teams** folder in the code repo, and rename it to _.env_. Use your text editor to update the following values:
    - Replace `{{company-name}}` with the value set in the main.tf file. _For example: contosouav_
 
    - Replace `{{environment}}` with the value set in the main.tf file. _For example: uat_
@@ -233,7 +228,7 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 
    - Replace `{{azure-search-key}}` with the Primary Key found in the Azure Search service in your Resource Group, on the Keys page
 
-     ![](images/image017.png)
+     ![](images/image016.png)
  
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 
@@ -243,8 +238,13 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 
      ![](images/image019.png)
 
+   - Replace `{{reg-app-cert-thumbprint}}` with the Thumbprint of the Certificate you previously uploaded to the _govaddressbook-app_ App Registration. You can obtain this value from the **Certificates & secrets** page of the App Registration
+
 2. Save your changes to the file
-3. Run the following commands:
+3. `cd` into the **common** folder and run `npm i` to install common project dependencies
+3. `cd` into the **web-app-teams** folder and run the following commands:
+   - `npm i` to install web-app-team dependencies
+   - `npm i -g gulp-cli` to install gulp
    - `gulp build` to build the app
    - `gulp manifest` to create the app package
    - `npm prune --production` to tidy unused files
@@ -253,17 +253,18 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 
 ### External API App Configuration and Compile
 
-1. In a text editor open the _externalapp-settings.json_ file within the **web-app-external** folder in the code repo.Update the following values:
+1. Make a duplicate of the _example.env_ file within the **web-app-external** folder in the code repo, and rename it to _.env_. Update the following values:
    - Replace `{{company-name}}` with the value set in the **main.tf** file. For example: `contosouav`
    - Replace `{{environment}}` with the value set in the **main.tf** file. For example: `uat`
    - Replace `{{db-password}}` with the password value set in the **main.tf** file
    - Replace `{{azure-search-key}}` with the Primary Key found in the Azure Search service in your Resource Group, on the **Keys** page
-   - Replace `{{reg-app-cert-thumbprint}}` with the Certificate Thumbprint from the Certificate uploaded to your App Registration. You can obtain this value by opening the _govaddressbook-app_ App Registration, then navigating to the **Keys** page.
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
+   - Replace `{{reg-app-cert-thumbprint}}` with the Certificate Thumbprint from the Certificate uploaded to your App Registration. You can obtain this value by opening the _govaddressbook-app_ App Registration, then navigating to the **Keys** page.
    - Replace `{{reg-app-tenant-id}}` with the Tenant ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
-   - Replace `{{self-external-api-key}}` with the unique GUID you generated in the previous steps.
+   - Replace `{{self-external-api-key}}` with the unique GUID you generated when configuring the `main.tf` file.
 2. Save your changes to the file
 3. Run the following commands:
+   - `npm i` to install dependencies
    - `npm run build` to build the app
    - `npm prune --production` to tidy unused files
 4. Navigate to the **web-app-external** > **package** folder in your terminal
@@ -271,7 +272,7 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
 
 ### Function App Configuration and Compile
 
-1. In a text editor duplicate the _example.settings.json_ file within the **func-app-refresh** folder in the code repo, and rename the copy to _local.settings.json_. Update the following values:
+1. Duplicate the _example.settings.json_ file within the **func-app-refresh** folder in the code repo, and rename the copy to _local.settings.json_. Update the following values:
    - Replace `{{company-name}}` with the value set in the **main.tf** file. For example: `contosouav`
    - Replace `{{environment}}` with the value set in the **main.tf** file. For example: `uat`
    - Replace `{{db-password}}` with the password value set in the **main.tf** file
@@ -280,15 +281,15 @@ If you aren&#39;t still logged into Azure with your terminal from the previous s
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
    - Replace `{{reg-app-tenant-id}}` with the Tenant ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 2. Save your changes to the file
-3. Run the command `npm i -g azure-functions-core-tools@3 --unsafe-perm true` to install tools for compiling
 4. Run the following commands:
+ - `npm i` to install dependencies
  - `npm run build` to build the app
  - `npm prune --production` to remove unnecessary files
 5. Archive the following files into a zip folder called **func-app-refresh.zip**: `dist`, `node_modules`, `funcCompleteUserProfileNotification`, `funcDeleteUser`, `funcUpdateUserOOF`, `funcUserInfoFullMigration`, `funcUserInfoSync`, `proxies.json`, `host.json`, `package.json`
 
 ### Configure and compile Teams app manifest
 
-1. In a text editor, open the _manifest.json_ file, found in the code repo > web-app-teams > src > manifest
+1. In a text editor, open the _manifest.json_ file, found in the code repo > web-app-teams > package folder
 2. Update the following values:
    - Replace `{{reg-app-id}}` with the ID of the _govaddressbook-app_ App Registration. You can obtain this value from the **Overview** page of the App Registration
 3. Save your changes to the file
